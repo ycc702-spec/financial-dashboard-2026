@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 全球財經大事 Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #f1f5f9;
+            --border-light: #e2e8f0;
+            --border-medium: #cbd5e1;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-tertiary: #64748b;
+            --text-muted: #94a3b8;
+            
+            /* Category Colors */
+            --fed: #dc2626;           /* 聯準會 - 紅 */
+            --fed-bg: #fef2f2;
+            --earnings: #2563eb;      /* 財報 - 藍 */
+            --earnings-bg: #eff6ff;
+            --economic: #059669;      /* 經濟數據 - 綠 */
+            --economic-bg: #f0fdf4;
+            --policy: #7c3aed;        /* 政策 - 紫 */
+            --policy-bg: #f5f3ff;
+            --geopolitical: #ea580c;  /* 地緣政治 - 橙 */
+            --geopolitical-bg: #fff7ed;
+            --market: #0891b2;        /* 市場事件 - 青 */
+            --market-bg: #ecfeff;
+            --holiday: #6b7280;       /* 假期休市 - 灰 */
+            --holiday-bg: #f9fafb;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 40px 32px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.15) 0%, transparent 50%);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            position: relative;
+        }
+
+        /* Search Bar */
+        .search-container {
+            margin-bottom: 24px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 1rem;
+            border: 2px solid var(--border-medium);
+            border-radius: 10px;
+            background: white;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .search-box::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-results-info {
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            display: none;
+        }
+
+        .search-results-info.active {
+            display: block;
+        }
+
+        .highlight {
+            background: #fef08a;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .event-card.hidden {
+            display: none;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 32px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        /* Month Navigation */
+        .month-nav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .month-btn {
+            padding: 12px 24px;
+            border: 1px solid var(--border-medium);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .month-btn:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--text-secondary);
+        }
+
+        .month-btn.active {
+            background: #0f172a;
+            color: white;
+            border-color: #0f172a;
+        }
+
+        /* Month Section */
+        .month-section {
+            display: none;
+        }
+
+        .month-section.active {
+            display: block;
+        }
+
+        .month-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .month-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .month-badge {
+            padding: 6px 16px;
+            background: var(--bg-tertiary);
+            border-radius: 20px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 24px;
+        }
+
+        /* Event Card */
+        .event-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+
+        .event-card:hover {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .event-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .event-date {
+            font-size: 1.5rem;
+            font-weight: 700;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .event-day {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .event-category {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .event-body {
+            padding: 20px;
+        }
+
+        .event-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .event-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .event-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .event-tag {
+            padding: 4px 10px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--text-tertiary);
+        }
+
+        .event-impact {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border-light);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .impact-label {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Category Styles */
+        .cat-fed .event-header { background: var(--fed-bg); }
+        .cat-fed .event-category { background: var(--fed); color: white; }
+        .cat-fed .event-date { color: var(--fed); }
+
+        .cat-earnings .event-header { background: var(--earnings-bg); }
+        .cat-earnings .event-category { background: var(--earnings); color: white; }
+        .cat-earnings .event-date { color: var(--earnings); }
+
+        .cat-economic .event-header { background: var(--economic-bg); }
+        .cat-economic .event-category { background: var(--economic); color: white; }
+        .cat-economic .event-date { color: var(--economic); }
+
+        .cat-policy .event-header { background: var(--policy-bg); }
+        .cat-policy .event-category { background: var(--policy); color: white; }
+        .cat-policy .event-date { color: var(--policy); }
+
+        .cat-geopolitical .event-header { background: var(--geopolitical-bg); }
+        .cat-geopolitical .event-category { background: var(--geopolitical); color: white; }
+        .cat-geopolitical .event-date { color: var(--geopolitical); }
+
+        .cat-market .event-header { background: var(--market-bg); }
+        .cat-market .event-category { background: var(--market); color: white; }
+        .cat-market .event-date { color: var(--market); }
+
+        .cat-holiday .event-header { background: var(--holiday-bg); }
+        .cat-holiday .event-category { background: var(--holiday); color: white; }
+        .cat-holiday .event-date { color: var(--holiday); }
+
+        /* Summary Stats */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-tertiary);
+            margin-top: 4px;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 48px;
+            padding: 24px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            border-top: 1px solid var(--border-light);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+            
+            h1 {
+                font-size: 1.75rem;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .legend {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 2026 全球財經大事 Dashboard</h1>
+            <p class="subtitle">掌握全球市場脈動 · 提前布局投資機會</p>
+        </header>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <input type="text" class="search-box" id="searchInput" placeholder="🔍 搜尋事件、日期、標籤或關鍵字...（例如：FOMC、輝達、CPI、3月）" onkeyup="searchEvents()">
+            <div class="search-results-info" id="searchResultsInfo"></div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <div class="legend-item" style="background: var(--fed-bg); color: var(--fed);">
+                <span class="legend-dot" style="background: var(--fed);"></span>
+                聯準會利率決議
+            </div>
+            <div class="legend-item" style="background: var(--earnings-bg); color: var(--earnings);">
+                <span class="legend-dot" style="background: var(--earnings);"></span>
+                企業財報季
+            </div>
+            <div class="legend-item" style="background: var(--economic-bg); color: var(--economic);">
+                <span class="legend-dot" style="background: var(--economic);"></span>
+                經濟數據公布
+            </div>
+            <div class="legend-item" style="background: var(--policy-bg); color: var(--policy);">
+                <span class="legend-dot" style="background: var(--policy);"></span>
+                央行政策 / 財政政策
+            </div>
+            <div class="legend-item" style="background: var(--geopolitical-bg); color: var(--geopolitical);">
+                <span class="legend-dot" style="background: var(--geopolitical);"></span>
+                地緣政治事件
+            </div>
+            <div class="legend-item" style="background: var(--market-bg); color: var(--market);">
+                <span class="legend-dot" style="background: var(--market);"></span>
+                市場事件 / IPO
+            </div>
+            <div class="legend-item" style="background: var(--holiday-bg); color: var(--holiday);">
+                <span class="legend-dot" style="background: var(--holiday);"></span>
+                假期休市
+            </div>
+        </div>
+
+        <!-- Month Navigation -->
+        <div class="month-nav">
+            <button class="month-btn active" onclick="showMonth('march')">3月</button>
+            <button class="month-btn" onclick="showMonth('april')">4月</button>
+            <button class="month-btn" onclick="showMonth('may')">5月</button>
+            <button class="month-btn" onclick="showMonth('june')">6月</button>
+            <button class="month-btn" onclick="showMonth('july')">7月</button>
+            <button class="month-btn" onclick="showMonth('august')">8月</button>
+            <button class="month-btn" onclick="showMonth('september')">9月</button>
+            <button class="month-btn" onclick="showMonth('october')">10月</button>
+            <button class="month-btn" onclick="showMonth('november')">11月</button>
+            <button class="month-btn" onclick="showMonth('december')">12月</button>
+        </div>
+
+        <!-- March 2026 -->
+        <div id="march" class="month-section active">
+            <div class="month-header">
+                <h2 class="month-title">2026年3月</h2>
+                <span class="month-badge">Q1 尾聲 · 財報季結束</span>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">聯準會會議</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">8</div>
+                    <div class="stat-label">經濟數據公布</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">2</div>
+                    <div class="stat-label">假期休市</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- March 6 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">6</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國2月非農就業報告</div>
+                        <div class="event-description">公布2月非農就業人數變化、失業率、平均時薪增長。影響聯準會利率政策預期。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">非農就業</span>
+                            <span class="event-tag">失業率</span>
+                            <span class="event-tag">薪資增長</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>美元指數、美債殖利率、股市波動
+                        </div>
+                    </div>
+                </div>
+
+                <!-- March 12 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">12</div>
+                            <div class="event-day">週三</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國2月CPI消費者物價指數</div>
+                        <div class="event-description">公布消費者物價指數年增率、核心CPI（排除食品能源）。通脹數據直接影響聯準會決策。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">CPI</span>
+                            <span class="event-tag">通脹數據</span>
+                            <span class="event-tag">核心CPI</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>科技股、成長股對利率敏感度高
+                        </div>
+                    </div>
+                </div>
+
+                <!-- March 18-19 -->
+                <div class="event-card cat-fed">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">18-19</div>
+                            <div class="event-day">週三-四</div>
+                        </div>
+                        <span class="event-category">聯準會</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">FOMC利率決議 + 點陣圖更新</div>
+                        <div class="event-description">3月聯邦公開市場委員會會議，公布利率決議、經濟預測摘要（SEP）、利率點陣圖。鮑威爾記者會。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">FOMC</span>
+                            <span class="event-tag">點陣圖</span>
+                            <span class="event-tag">鮑威爾談話</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>全球股市、債市、匯市、大宗商品
+                        </div>
+                    </div>
+                </div>
+
+                <!-- March 20 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">20</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">全球PMI製造業/服務業採購經理人指數</div>
+                        <div class="event-description">美國、歐元區、中國等主要經濟體公布3月PMI初值，反映經濟擴張或收縮趨勢。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">PMI</span>
+                            <span class="event-tag">製造業</span>
+                            <span class="event-tag">服務業</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>週期股、原物料、工業股
+                        </div>
+                    </div>
+                </div>
+
+                <!-- March 27 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">27</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國2月PCE物價指數</div>
+                        <div class="event-description">聯準會最關注的通脹指標，個人消費支出物價指數。核心PCE目標為2%。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">PCE</span>
+                            <span class="event-tag">核心PCE</span>
+                            <span class="event-tag">聯準會指標</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>聯準會政策預期、科技股估值
+                        </div>
+                    </div>
+                </div>
+
+                <!-- March 31 -->
+                <div class="event-card cat-earnings">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">31</div>
+                            <div class="event-day">週二</div>
+                        </div>
+                        <span class="event-category">企業財報</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">Q1財報季尾聲</div>
+                        <div class="event-description">部分零售商、能源公司公布Q1財報。關注消費趨勢與獲利指引。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">財報季</span>
+                            <span class="event-tag">零售股</span>
+                            <span class="event-tag">能源股</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>個股波動、板塊輪動
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- April 2026 -->
+        <div id="april" class="month-section">
+            <div class="month-header">
+                <h2 class="month-title">2026年4月</h2>
+                <span class="month-badge">Q2 開始 · 財報季高峰</span>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">經濟數據</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">15+</div>
+                    <div class="stat-label">重要財報</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">2</div>
+                    <div class="stat-label">假期休市</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- April 3 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">3</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國3月非農就業報告</div>
+                        <div class="event-description">Q2首份就業報告，觀察勞動市場是否持續降溫。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">非農就業</span>
+                            <span class="event-tag">失業率</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>5月FOMC預期
+                        </div>
+                    </div>
+                </div>
+
+                <!-- April 10 -->
+                <div class="event-card cat-earnings">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">10</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">企業財報</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">大型銀行財報季開跑</div>
+                        <div class="event-description">摩根大通(JPM)、高盛(GS)、花旗(C)、富國銀行(WFC)等公布Q1財報，揭開財報季序幕。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">銀行股</span>
+                            <span class="event-tag">金融股</span>
+                            <span class="event-tag">淨利息收入</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>金融板塊、整體市場風險情緒
+                        </div>
+                    </div>
+                </div>
+
+                <!-- April 15 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">15</div>
+                            <div class="event-day">週三</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國3月CPI + 零售銷售</div>
+                        <div class="event-description">通脹數據與消費數據同日公布，觀察消費者物價與消費力道。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">CPI</span>
+                            <span class="event-tag">零售銷售</span>
+                            <span class="event-tag">消費數據</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>消費股、零售股
+                        </div>
+                    </div>
+                </div>
+
+                <!-- April 16-17 -->
+                <div class="event-card cat-earnings">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">16-17</div>
+                            <div class="event-day">週四-五</div>
+                        </div>
+                        <span class="event-category">企業財報</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">科技巨頭財報密集公布</div>
+                        <div class="event-description">台積電(TSM)、Netflix(NFLX)、ASML等公布財報。關注AI資本支出與獲利指引。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">科技股</span>
+                            <span class="event-tag">AI</span>
+                            <span class="event-tag">半導體</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>科技股板塊、AI供應鏈
+                        </div>
+                    </div>
+                </div>
+
+                <!-- April 23 -->
+                <div class="event-card cat-earnings">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">23</div>
+                            <div class="event-day">週四</div>
+                        </div>
+                        <span class="event-category">企業財報</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">Magnificent 7 財報高峰</div>
+                        <div class="event-description">特斯拉(TSLA)、Meta(META)、微軟(MSFT)、Alphabet(GOOGL)等科技巨頭公布財報。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">Magnificent 7</span>
+                            <span class="event-tag">雲端</span>
+                            <span class="event-tag">AI營收</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>納斯達克指數、全球科技股
+                        </div>
+                    </div>
+                </div>
+
+                <!-- April 24 -->
+                <div class="event-card cat-earnings">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">24</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">企業財報</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">輝達(NVDA)財報</div>
+                        <div class="event-description">全球最受關注的AI龍頭財報，市場預期營收與獲利持續高增長。股價波動影響全球AI供應鏈。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">輝達</span>
+                            <span class="event-tag">AI晶片</span>
+                            <span class="event-tag">Blackwell</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>全球AI股、半導體股、加密貨幣
+                        </div>
+                    </div>
+                </div>
+
+                <!-- April 29 -->
+                <div class="event-card cat-earnings">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">29</div>
+                            <div class="event-day">週三</div>
+                        </div>
+                        <span class="event-category">企業財報</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">蘋果(AAPL)、亞馬遜(AMZN)財報</div>
+                        <div class="event-description">兩大美國市值巨頭同日公布財報。關注iPhone銷售、服務業務、AWS雲端營收。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">蘋果</span>
+                            <span class="event-tag">亞馬遜</span>
+                            <span class="event-tag">雲端</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>道瓊指數、消費電子股
+                        </div>
+                    </div>
+                </div>
+
+                <!-- April 30 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">30</div>
+                            <div class="event-day">週四</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國Q1 GDP初值</div>
+                        <div class="event-description">第一季國內生產毛額年化季增率，觀察美國經濟是否軟著陸。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">GDP</span>
+                            <span class="event-tag">經濟成長</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>整體市場風險情緒
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- May 2026 -->
+        <div id="may" class="month-section">
+            <div class="month-header">
+                <h2 class="month-title">2026年5月</h2>
+                <span class="month-badge">Q2 中旬 · FOMC會議</span>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number">6-7</div>
+                    <div class="stat-label">FOMC會議</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">6</div>
+                    <div class="stat-label">經濟數據</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">1</div>
+                    <div class="stat-label">假期休市</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- May 1 -->
+                <div class="event-card cat-holiday">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">1</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">假期休市</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國勞動節休市</div>
+                        <div class="event-description">美股休市一天。歐洲、亞洲市場正常交易。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">美股休市</span>
+                            <span class="event-tag">勞動節</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- May 7 -->
+                <div class="event-card cat-fed">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">7</div>
+                            <div class="event-day">週三</div>
+                        </div>
+                        <span class="event-category">聯準會</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">FOMC利率決議</div>
+                        <div class="event-description">5月聯準會利率決議，關注是否暫停降息或釋放鴿派訊號。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">FOMC</span>
+                            <span class="event-tag">利率決議</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>全球市場
+                        </div>
+                    </div>
+                </div>
+
+                <!-- May 13 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">13</div>
+                            <div class="event-day">週三</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國4月CPI + 核心CPI</div>
+                        <div class="event-description">觀察通脹是否持續降溫，影響6月FOMC決策預期。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">CPI</span>
+                            <span class="event-tag">通脹</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- May 15 -->
+                <div class="event-card cat-policy">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">15</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">央行政策</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">G7財長央行行長會議</div>
+                        <div class="event-description">七大工業國討論全球經濟、匯率政策、數位貨幣等議題。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">G7</span>
+                            <span class="event-tag">央行</span>
+                            <span class="event-tag">匯率</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- May 22 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">22</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國4月PCE物價指數</div>
+                        <div class="event-description">聯準會最關注的通脹指標，5月FOMC後首份重要數據。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">PCE</span>
+                            <span class="event-tag">核心PCE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- May 25 -->
+                <div class="event-card cat-holiday">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">25</div>
+                            <div class="event-day">週一</div>
+                        </div>
+                        <span class="event-category">假期休市</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國陣亡將士紀念日休市</div>
+                        <div class="event-description">美股休市，債市提前收盤。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">美股休市</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- June 2026 -->
+        <div id="june" class="month-section">
+            <div class="month-header">
+                <h2 class="month-title">2026年6月</h2>
+                <span class="month-badge">Q2 結束 · 年中關鍵月</span>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number">17-18</div>
+                    <div class="stat-label">FOMC會議</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">5+</div>
+                    <div class="stat-label">經濟數據</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">1</div>
+                    <div class="stat-label">潛在IPO</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- June 5 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">5</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國5月非農就業報告</div>
+                        <div class="event-description">年中就業市場關鍵數據，觀察勞動市場是否持續軟化。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">非農就業</span>
+                            <span class="event-tag">失業率</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- June 11 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">11</div>
+                            <div class="event-day">週三</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國5月CPI + FOMC利率決議</div>
+                        <div class="event-description">通脹數據與FOMC同日公布，市場波動可能加劇。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">CPI</span>
+                            <span class="event-tag">FOMC</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>高波動日
+                        </div>
+                    </div>
+                </div>
+
+                <!-- June 17-18 -->
+                <div class="event-card cat-fed">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">17-18</div>
+                            <div class="event-day">週三-四</div>
+                        </div>
+                        <span class="event-category">聯準會</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">FOMC利率決議 + 經濟預測更新</div>
+                        <div class="event-description">6月FOMC，更新利率點陣圖與經濟預測。年中重要政策會議。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">FOMC</span>
+                            <span class="event-tag">點陣圖</span>
+                            <span class="event-tag">SEP</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>決定下半年市場方向
+                        </div>
+                    </div>
+                </div>
+
+                <!-- June 25 -->
+                <div class="event-card cat-market">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">25</div>
+                            <div class="event-day">週四</div>
+                        </div>
+                        <span class="event-category">市場事件</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">羅素指數年度重組</div>
+                        <div class="event-description">羅素1000/2000指數成分股調整，被納入或剔除的個股將有顯著資金流動。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">羅素指數</span>
+                            <span class="event-tag">指數重組</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>小型股、被動資金流動
+                        </div>
+                    </div>
+                </div>
+
+                <!-- June 26 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">26</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國5月PCE + 密大消費者信心</div>
+                        <div class="event-description">通脹與消費者信心同日公布，觀察通脹預期與消費者情緒。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">PCE</span>
+                            <span class="event-tag">消費者信心</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- June 30 -->
+                <div class="event-card cat-market">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">30</div>
+                            <div class="event-day">週二</div>
+                        </div>
+                        <span class="event-category">市場事件</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">Q2季末機構調倉</div>
+                        <div class="event-description">基金季末再平衡、避險基金調倉，市場交易量可能放大。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">季末效應</span>
+                            <span class="event-tag">機構調倉</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- July 2026 -->
+        <div id="july" class="month-section">
+            <div class="month-header">
+                <h2 class="month-title">2026年7月</h2>
+                <span class="month-badge">Q3 開始 · 夏季行情</span>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number">29-30</div>
+                    <div class="stat-label">FOMC會議</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">經濟數據</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">1</div>
+                    <div class="stat-label">假期休市</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- July 3 -->
+                <div class="event-card cat-holiday">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">3</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">假期休市</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國獨立紀念日提前休市</div>
+                        <div class="event-description">美股提前收盤，7/4獨立紀念日休市。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">美股休市</span>
+                            <span class="event-tag">獨立紀念日</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- July 10 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">10</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國6月非農就業報告</div>
+                        <div class="event-description">Q3首份就業報告，觀察夏季就業市場趨勢。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">非農就業</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- July 15 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">15</div>
+                            <div class="event-day">週三</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國6月CPI + 零售銷售</div>
+                        <div class="event-description">通脹與消費數據，觀察夏季消費力道。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">CPI</span>
+                            <span class="event-tag">零售銷售</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- July 29-30 -->
+                <div class="event-card cat-fed">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">29-30</div>
+                            <div class="event-day">週三-四</div>
+                        </div>
+                        <span class="event-category">聯準會</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">FOMC利率決議</div>
+                        <div class="event-description">7月FOMC，夏季唯一一次利率決議。市場流動性較低，波動可能放大。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">FOMC</span>
+                            <span class="event-tag">夏季行情</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- July 30 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">30</div>
+                            <div class="event-day">週四</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國Q2 GDP初值 + 6月PCE</div>
+                        <div class="event-description">第二季GDP與通脹數據同日公布，評估經濟成長與通脹趨勢。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">GDP</span>
+                            <span class="event-tag">PCE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- August 2026 -->
+        <div id="august" class="month-section">
+            <div class="month-header">
+                <h2 class="month-title">2026年8月</h2>
+                <span class="month-badge">Q3 中旬 · Jackson Hole年會</span>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number">21-23</div>
+                    <div class="stat-label">Jackson Hole</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">經濟數據</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">1</div>
+                    <div class="stat-label">假期休市</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- August 8 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">8</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國7月非農就業報告</div>
+                        <div class="event-description">夏季就業數據，觀察勞動市場是否持續降溫。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">非農就業</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- August 13 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">13</div>
+                            <div class="event-day">週三</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國7月CPI</div>
+                        <div class="event-description">通脹數據，影響9月FOMC預期。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">CPI</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- August 21-23 -->
+                <div class="event-card cat-policy">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">21-23</div>
+                            <div class="event-day">週五-日</div>
+                        </div>
+                        <span class="event-category">央行政策</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">Jackson Hole 全球央行年會</div>
+                        <div class="event-description">全球央行行長齊聚，鮑威爾主題演講。通常釋放重要政策訊號，影響全球市場。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">Jackson Hole</span>
+                            <span class="event-tag">央行</span>
+                            <span class="event-tag">鮑威爾</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>全球央行政策預期、匯率
+                        </div>
+                    </div>
+                </div>
+
+                <!-- August 29 -->
+                <div class="event-card cat-holiday">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">29</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">假期休市</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國勞動節連假提前休市</div>
+                        <div class="event-description">美股提前收盤，8/31勞動節休市。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">美股休市</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- September 2026 -->
+        <div id="september" class="month-section">
+            <div class="month-header">
+                <h2 class="month-title">2026年9月</h2>
+                <span class="month-badge">Q3 結束 · FOMC + 季末效應</span>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number">16-17</div>
+                    <div class="stat-label">FOMC會議</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">5</div>
+                    <div class="stat-label">經濟數據</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">1</div>
+                    <div class="stat-label">假期休市</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- September 4 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">4</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國8月非農就業報告</div>
+                        <div class="event-description">9月FOMC前最後一份就業報告，關鍵決策依據。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">非農就業</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- September 7 -->
+                <div class="event-card cat-holiday">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">7</div>
+                            <div class="event-day">週一</div>
+                        </div>
+                        <span class="event-category">假期休市</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國勞動節休市</div>
+                        <div class="event-description">美股休市，夏季行情結束。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">美股休市</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- September 11 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">11</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國8月CPI</div>
+                        <div class="event-description">9月FOMC前最後一份通脹數據。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">CPI</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- September 16-17 -->
+                <div class="event-card cat-fed">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">16-17</div>
+                            <div class="event-day">週三-四</div>
+                        </div>
+                        <span class="event-category">聯準會</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">FOMC利率決議 + 點陣圖更新</div>
+                        <div class="event-description">9月FOMC，更新利率點陣圖。季末重要政策會議。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">FOMC</span>
+                            <span class="event-tag">點陣圖</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>決定Q4市場方向
+                        </div>
+                    </div>
+                </div>
+
+                <!-- September 25 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">25</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國8月PCE + 密大消費者信心</div>
+                        <div class="event-description">通脹與消費者信心，觀察通脹預期。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">PCE</span>
+                            <span class="event-tag">消費者信心</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- September 30 -->
+                <div class="event-card cat-market">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">30</div>
+                            <div class="event-day">週三</div>
+                        </div>
+                        <span class="event-category">市場事件</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">Q3季末機構調倉</div>
+                        <div class="event-description">基金季末再平衡，市場波動可能放大。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">季末效應</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- October 2026 -->
+        <div id="october" class="month-section">
+            <div class="month-header">
+                <h2 class="month-title">2026年10月</h2>
+                <span class="month-badge">Q4 開始 · 財報季高峰</span>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number">28-29</div>
+                    <div class="stat-label">FOMC會議</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">15+</div>
+                    <div class="stat-label">重要財報</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">經濟數據</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- October 3 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">3</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國9月非農就業報告</div>
+                        <div class="event-description">Q4首份就業報告。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">非農就業</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- October 8-9 -->
+                <div class="event-card cat-earnings">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">8-9</div>
+                            <div class="event-day">週四-五</div>
+                        </div>
+                        <span class="event-category">企業財報</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">大型銀行財報季開跑</div>
+                        <div class="event-description">摩根大通、高盛等Q3財報，揭開財報季序幕。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">銀行股</span>
+                            <span class="event-tag">金融股</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- October 15 -->
+                <div class="event-card cat-earnings">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">15</div>
+                            <div class="event-day">週三</div>
+                        </div>
+                        <span class="event-category">企業財報</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">科技巨頭財報密集公布</div>
+                        <div class="event-description">台積電、Netflix、ASML等公布Q3財報。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">科技股</span>
+                            <span class="event-tag">半導體</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- October 21-23 -->
+                <div class="event-card cat-earnings">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">21-23</div>
+                            <div class="event-day">週二-四</div>
+                        </div>
+                        <span class="event-category">企業財報</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">Magnificent 7 財報高峰</div>
+                        <div class="event-description">特斯拉、Meta、微軟、Alphabet、輝達、蘋果、亞馬遜密集公布財報。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">Magnificent 7</span>
+                            <span class="event-tag">科技股</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>決定年底市場方向
+                        </div>
+                    </div>
+                </div>
+
+                <!-- October 28-29 -->
+                <div class="event-card cat-fed">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">28-29</div>
+                            <div class="event-day">週三-四</div>
+                        </div>
+                        <span class="event-category">聯準會</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">FOMC利率決議</div>
+                        <div class="event-description">10月FOMC，美國大選前的最後一次利率決議。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">FOMC</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- October 30 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">30</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國Q3 GDP初值 + 9月PCE</div>
+                        <div class="event-description">第三季GDP與通脹數據。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">GDP</span>
+                            <span class="event-tag">PCE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- November 2026 -->
+        <div id="november" class="month-section">
+            <div class="month-header">
+                <h2 class="month-title">2026年11月</h2>
+                <span class="month-badge">Q4 中旬 · 美國期中選舉</span>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">FOMC會議</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">經濟數據</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">1</div>
+                    <div class="stat-label">選舉日</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- November 3 -->
+                <div class="event-card cat-geopolitical">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">3</div>
+                            <div class="event-day">週二</div>
+                        </div>
+                        <span class="event-category">地緣政治</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國期中選舉</div>
+                        <div class="event-description">改選眾議院全部435席、參議院33席。選舉結果影響未來兩年美國政策走向。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">美國選舉</span>
+                            <span class="event-tag">期中選舉</span>
+                            <span class="event-tag">國會</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>政策預期、美元、股市
+                        </div>
+                    </div>
+                </div>
+
+                <!-- November 6 -->
+                <div class="event-card cat-fed">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">6</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">聯準會</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">FOMC利率決議</div>
+                        <div class="event-description">選舉後首次FOMC，關注政策立場是否調整。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">FOMC</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- November 7 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">7</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國10月非農就業報告</div>
+                        <div class="event-description">選舉後首份就業報告。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">非農就業</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- November 13 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">13</div>
+                            <div class="event-day">週四</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國10月CPI</div>
+                        <div class="event-description">通脹數據，影響12月FOMC預期。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">CPI</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- November 26 -->
+                <div class="event-card cat-holiday">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">26</div>
+                            <div class="event-day">週四</div>
+                        </div>
+                        <span class="event-category">假期休市</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國感恩節休市</div>
+                        <div class="event-description">美股休市，11/27提前收盤。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">美股休市</span>
+                            <span class="event-tag">感恩節</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- December 2026 -->
+        <div id="december" class="month-section">
+            <div class="month-header">
+                <h2 class="month-title">2026年12月</h2>
+                <span class="month-badge">Q4 結束 · 年末收官</span>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-number">15-16</div>
+                    <div class="stat-label">FOMC會議</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">5</div>
+                    <div class="stat-label">經濟數據</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">2</div>
+                    <div class="stat-label">假期休市</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- December 4 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">4</div>
+                            <div class="event-day">週五</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國11月非農就業報告</div>
+                        <div class="event-description">12月FOMC前最後一份就業報告。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">非農就業</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- December 10 -->
+                <div class="event-card cat-economic">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">10</div>
+                            <div class="event-day">週四</div>
+                        </div>
+                        <span class="event-category">經濟數據</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">美國11月CPI</div>
+                        <div class="event-description">2026年最後一份CPI，12月FOMC前關鍵數據。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">CPI</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- December 15-16 -->
+                <div class="event-card cat-fed">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">15-16</div>
+                            <div class="event-day">週一-二</div>
+                        </div>
+                        <span class="event-category">聯準會</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">2026年最後一次FOMC + 點陣圖</div>
+                        <div class="event-description">年末最重要FOMC，更新利率點陣圖與2027年經濟預測。決定年底市場收官。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">FOMC</span>
+                            <span class="event-tag">點陣圖</span>
+                            <span class="event-tag">2027展望</span>
+                        </div>
+                        <div class="event-impact">
+                            <span class="impact-label">市場影響：</span>決定2027年開局方向
+                        </div>
+                    </div>
+                </div>
+
+                <!-- December 24 -->
+                <div class="event-card cat-holiday">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">24</div>
+                            <div class="event-day">週四</div>
+                        </div>
+                        <span class="event-category">假期休市</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">聖誕節提前休市</div>
+                        <div class="event-description">美股提前收盤，12/25聖誕節休市。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">美股休市</span>
+                            <span class="event-tag">聖誕節</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- December 31 -->
+                <div class="event-card cat-market">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-date">31</div>
+                            <div class="event-day">週四</div>
+                        </div>
+                        <span class="event-category">市場事件</span>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-title">2026年最後交易日</div>
+                        <div class="event-description">年末機構調倉、稅損收割、投資組合再平衡。市場流動性低，波動可能放大。</div>
+                        <div class="event-tags">
+                            <span class="event-tag">年末效應</span>
+                            <span class="event-tag">機構調倉</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>📊 2026 全球財經大事 Dashboard | 資料僅供參考，實際日期可能調整</p>
+            <p style="margin-top: 8px; font-size: 0.8rem;">建議搭配日曆提醒使用，重要事件前做好風險管理</p>
+        </footer>
+    </div>
+
+    <script>
+        function showMonth(monthId) {
+            // Hide all month sections
+            document.querySelectorAll('.month-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.month-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected month
+            document.getElementById(monthId).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+            
+            // Clear search when switching months
+            clearSearch();
+        }
+
+        function searchEvents() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            const resultsInfo = document.getElementById('searchResultsInfo');
+            
+            if (searchTerm === '') {
+                clearSearch();
+                return;
+            }
+            
+            // Show all month sections during search
+            document.querySelectorAll('.month-section').forEach(section => {
+                section.classList.add('active');
+            });
+            
+            // Remove active from month buttons
+            document.querySelectorAll('.month-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            let matchCount = 0;
+            const eventCards = document.querySelectorAll('.event-card');
+            
+            eventCards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                const title = card.querySelector('.event-title')?.textContent || '';
+                const description = card.querySelector('.event-description')?.textContent || '';
+                const tags = card.querySelectorAll('.event-tag');
+                const date = card.querySelector('.event-date')?.textContent || '';
+                const category = card.querySelector('.event-category')?.textContent || '';
+                
+                // Build searchable text
+                let searchableText = title + ' ' + description + ' ' + date + ' ' + category;
+                tags.forEach(tag => {
+                    searchableText += ' ' + tag.textContent;
+                });
+                searchableText = searchableText.toLowerCase();
+                
+                if (searchableText.includes(searchTerm)) {
+                    card.classList.remove('hidden');
+                    matchCount++;
+                    
+                    // Highlight matching text
+                    highlightText(card, searchTerm);
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+            
+            // Show results info
+            resultsInfo.textContent = `找到 ${matchCount} 個相關事件`;
+            resultsInfo.classList.add('active');
+        }
+
+        function highlightText(element, searchTerm) {
+            // Remove existing highlights
+            element.querySelectorAll('.highlight').forEach(el => {
+                const parent = el.parentNode;
+                parent.replaceChild(document.createTextNode(el.textContent), el);
+                parent.normalize();
+            });
+            
+            // Add new highlights
+            const walker = document.createTreeWalker(
+                element,
+                NodeFilter.SHOW_TEXT,
+                null,
+                false
+            );
+            
+            const textNodes = [];
+            let node;
+            while (node = walker.nextNode()) {
+                if (node.parentNode.tagName !== 'SCRIPT' && 
+                    node.parentNode.tagName !== 'STYLE' &&
+                    !node.parentNode.classList?.contains('highlight')) {
+                    textNodes.push(node);
+                }
+            }
+            
+            textNodes.forEach(node => {
+                const text = node.textContent;
+                const regex = new RegExp(`(${escapeRegex(searchTerm)})`, 'gi');
+                
+                if (regex.test(text)) {
+                    const span = document.createElement('span');
+                    span.innerHTML = text.replace(regex, '<span class="highlight">$1</span>');
+                    
+                    const fragment = document.createDocumentFragment();
+                    while (span.firstChild) {
+                        fragment.appendChild(span.firstChild);
+                    }
+                    node.parentNode.replaceChild(fragment, node);
+                }
+            });
+        }
+
+        function escapeRegex(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$\u0026');
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('searchResultsInfo').classList.remove('active');
+            
+            // Show all cards
+            document.querySelectorAll('.event-card').forEach(card => {
+                card.classList.remove('hidden');
+            });
+            
+            // Remove highlights
+            document.querySelectorAll('.highlight').forEach(el => {
+                const parent = el.parentNode;
+                parent.replaceChild(document.createTextNode(el.textContent), el);
+                parent.normalize();
+            });
+            
+            // Reset to March view
+            document.querySelectorAll('.month-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById('march').classList.add('active');
+            
+            document.querySelectorAll('.month-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector('.month-btn').classList.add('active');
+        }
+
+        // Allow Enter key to trigger search
+        document.getElementById('searchInput')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchEvents();
+            }
+        });
+    </script>
+</body>
+</html>
